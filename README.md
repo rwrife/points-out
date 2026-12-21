@@ -42,7 +42,7 @@ No data leaves the device. Progress and settings are saved in Godot's `user://` 
 - [ ] M5 Release 0.1.0 with screenshots and quickstart
 
 ## Developer quickstart
-Install [Godot 4](https://godotengine.org/download) and open `project.godot` (added by the skeleton issue).
+Install [Godot 4.8](https://godotengine.org/download) and open `project.godot`. The main scene is empty for now.
 
 ## Screenshots
 Placeholder. The MVP release must replace this with real captures of the running game in `docs/screenshots/`.
