@@ -44,6 +44,13 @@ No data leaves the device. Progress and settings are saved in Godot's `user://` 
 ## Developer quickstart
 Install [Godot 4.8](https://godotengine.org/download) and open `project.godot`. The main scene is empty for now.
 
+Run the headless tests (also run by CI on every pull request):
+
+```
+godot --headless --path . --import
+godot --headless --path . -s tests/run_tests.gd
+```
+
 ## Screenshots
 Placeholder. The MVP release must replace this with real captures of the running game in `docs/screenshots/`.
 

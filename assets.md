@@ -1,4 +1,6 @@
 # Assets needed (placeholders are primitives until supplied)
+Placeholders in use now: none (the main scene is empty).
+
 - App icon: Windows .ico and Android adaptive icon
 - Tram: top-down sprite, several colour and pattern variants
 - Track tiles: straight, curve, point (both settings), exit
