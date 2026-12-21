@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      GODOT_ZIP: Godot_v4.8-stable_win64.exe.zip
+      GODOT_SHA512: 77434f7784af1cdec189904028a8ba1fe491c101d95eed480f9fe09d960eb33c06bd1115b03f5ad70a644315973b869296eb1cc9b8be45940b0acce4a0dd9b7a
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Godot
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP $env:GODOT_ZIP
+          Invoke-WebRequest "https://github.com/godotengine/godot/releases/download/4.8-stable/$env:GODOT_ZIP" -OutFile $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA512).Hash
+          if ($hash -ne $env:GODOT_SHA512) { throw "Godot checksum mismatch: $hash" }
+          $dir = Join-Path $env:RUNNER_TEMP godot
+          Expand-Archive $zip -DestinationPath $dir
+          "GODOT=$(Join-Path $dir Godot_v4.8-stable_win64_console.exe)" >> $env:GITHUB_ENV
+
+      - name: Import project
+        shell: pwsh
+        run: |
+          & $env:GODOT --headless --path . --import
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run tests
+        shell: pwsh
+        run: |
+          & $env:GODOT --headless --path . -s tests/run_tests.gd
+          exit $LASTEXITCODE
