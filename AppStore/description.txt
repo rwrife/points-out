@@ -1,0 +1,5 @@
+Points Out (in development)
+
+Send every tram out of the depot. Each one that leaves flips the points it crossed, so the order you choose changes the routes for the rest.
+
+Planned for the first release: 30 logic puzzles, route preview, unlimited undo, no timers, no ads, no accounts.
