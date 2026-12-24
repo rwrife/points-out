@@ -1,5 +1,5 @@
 # Assets needed (placeholders are primitives until supplied)
-Placeholders in use now: none (the main scene is empty).
+Placeholders in use now: flat shapes drawn in code (track lines, point arrows, exit squares, tram rectangles with a letter and heading arrow) in `scenes/board.gd`. No asset files.
 
 - App icon: Windows .ico and Android adaptive icon
 - Tram: top-down sprite, several colour and pattern variants
