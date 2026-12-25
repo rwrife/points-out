@@ -41,3 +41,23 @@ func test_corrupt_file_ignored() -> void:
 
 func test_level_select_lists_levels() -> void:
 	check(LevelSelect.level_paths().size() >= 1, "levels listed")
+
+
+func test_reset_button_needs_two_taps() -> void:
+	_clean()
+	var p := Progress.new(T)
+	p.record("001", 0)
+	var s := LevelSelect.new()
+	s.progress = p
+	s.refresh()
+	var btn: Button = null
+	for n in s.find_children("*", "Button", true, false):
+		if n.text == "Reset progress":
+			btn = n
+	check(btn != null, "reset button exists")
+	s._on_reset_pressed(btn)
+	check(p.is_solved("001"), "first tap only asks")
+	s._on_reset_pressed(btn)
+	check(not p.is_solved("001"), "second tap erases")
+	s.free()
+	_clean()
