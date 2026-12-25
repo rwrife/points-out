@@ -48,3 +48,17 @@ func test_malformed_levels_rejected() -> void:
 	for name in bad:
 		var r := Loader.parse(bad[name])
 		check(not r.ok and r.error != "", "%s should be rejected with a message" % name)
+
+
+func test_thirty_levels_in_order() -> void:
+	for i in range(1, 31):
+		check(FileAccess.file_exists("res://levels/%03d.json" % i), "level %03d is missing" % i)
+		var r := Loader.load_file("res://levels/%03d.json" % i)
+		check(r.ok and r.id == "%03d" % i, "level %03d id matches file name" % i)
+
+
+func test_teaching_levels_need_the_right_order() -> void:
+	var expected := {"001": ["b", "a"], "002": ["a", "b"], "003": ["c", "b", "a"]}
+	for id in expected:
+		var s := Solver.solve(Loader.load_file("res://levels/%s.json" % id).state)
+		check(s.solvable and s.moves == expected[id], "level %s solution %s" % [id, str(s.moves)])

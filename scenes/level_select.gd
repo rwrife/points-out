@@ -46,3 +46,17 @@ func refresh() -> void:
 	var hint := Label.new()
 	hint.text = "✓ n = solved with n undos at best"
 	box.add_child(hint)
+	var reset := Button.new()
+	reset.text = "Reset progress"
+	reset.custom_minimum_size = Vector2(0, 48)
+	reset.pressed.connect(_on_reset_pressed.bind(reset))
+	box.add_child(reset)
+
+
+## Two taps to reset: the first asks, the second wipes saved progress.
+func _on_reset_pressed(button: Button) -> void:
+	if button.text == "Reset progress":
+		button.text = "Tap again to erase progress"
+		return
+	progress.reset()
+	refresh()
