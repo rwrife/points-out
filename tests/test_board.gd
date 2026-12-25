@@ -49,3 +49,18 @@ func test_keyboard_cycle_selects_trams() -> void:
 	b._cycle(1)
 	check(b.selected == "b", "second cycle picks b")
 	b.free()
+
+
+func test_clearing_emits_signal_with_undo_count() -> void:
+	var b := _board()
+	var got := []
+	b.cleared.connect(func(id, u): got.append([id, u]))
+	b.select("b")
+	b.send_selected()
+	b.undo()
+	b.select("b")
+	b.send_selected()
+	b.select("a")
+	b.send_selected()
+	check(got == [["001", 1]], "cleared once with 1 undo, got %s" % str(got))
+	b.free()
