@@ -1,0 +1,48 @@
+extends Control
+## Grid of level buttons. Solved levels show a check mark and their fewest undos.
+
+signal chosen(path: String)
+
+const LEVEL_DIR := "res://levels"
+
+var progress
+
+
+static func level_paths() -> PackedStringArray:
+	var out := PackedStringArray()
+	for f in DirAccess.get_files_at(LEVEL_DIR):
+		if f.ends_with(".json"):
+			out.append(LEVEL_DIR + "/" + f)
+	out.sort()
+	return out
+
+
+func refresh() -> void:
+	for c in get_children():
+		c.queue_free()
+	var box := VBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
+	add_child(box)
+	var title := Label.new()
+	title.text = "Points Out - choose a level"
+	title.add_theme_font_size_override("font_size", 28)
+	box.add_child(title)
+	var grid := GridContainer.new()
+	grid.columns = 5
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	box.add_child(grid)
+	for p in level_paths():
+		var id := p.get_file().get_basename()
+		var b := Button.new()
+		b.text = id + ("\n✓ %d" % progress.fewest_undos(id) if progress.is_solved(id) else "")
+		b.custom_minimum_size = Vector2(72, 72)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 20)
+		b.pressed.connect(func(): chosen.emit(p))
+		grid.add_child(b)
+	var hint := Label.new()
+	hint.text = "✓ n = solved with n undos at best"
+	box.add_child(hint)

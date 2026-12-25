@@ -6,7 +6,8 @@ extends Control
 
 const GameState := preload("res://core/game_state.gd")
 const Loader := preload("res://core/level_loader.gd")
-const START_LEVEL := "res://levels/001.json"
+signal cleared(level_id: String, undos: int)
+signal menu_requested
 const TOP := 56.0
 const BOTTOM := 88.0
 
@@ -14,6 +15,7 @@ var state: GameState
 var level_id := ""
 var selected = null   ## tram id or null
 var status := ""
+var undos := 0
 var _label: Label
 
 
@@ -30,7 +32,7 @@ func _ready() -> void:
 	row.offset_right = -16
 	row.add_theme_constant_override("separation", 12)
 	add_child(row)
-	for spec in [["Send", send_selected], ["Undo", undo], ["Restart", restart]]:
+	for spec in [["Send", send_selected], ["Undo", undo], ["Restart", restart], ["Menu", func(): menu_requested.emit()]]:
 		var b := Button.new()
 		b.text = spec[0]
 		b.focus_mode = Control.FOCUS_NONE
@@ -40,8 +42,6 @@ func _ready() -> void:
 		b.pressed.connect(spec[1])
 		row.add_child(b)
 	resized.connect(queue_redraw)
-	if state == null:
-		load_level(START_LEVEL)
 
 
 func load_level(path: String) -> bool:
@@ -54,6 +54,7 @@ func load_level(path: String) -> bool:
 	level_id = r.id
 	selected = null
 	status = "Pick a tram."
+	undos = 0
 	_refresh()
 	return true
 
@@ -78,6 +79,8 @@ func send_selected() -> bool:
 		return false
 	selected = null
 	status = "Level cleared!" if state.is_cleared() else "Departed. Points flipped."
+	if state.is_cleared():
+		cleared.emit(level_id, undos)
 	_refresh()
 	return true
 
@@ -85,6 +88,7 @@ func send_selected() -> bool:
 func undo() -> void:
 	if state != null and state.undo():
 		selected = null
+		undos += 1
 		status = "Undone."
 		_refresh()
 
@@ -93,6 +97,7 @@ func restart() -> void:
 	if state != null:
 		state.restart()
 		selected = null
+		undos = 0
 		status = "Restarted."
 		_refresh()
 
