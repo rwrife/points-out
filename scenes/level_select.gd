@@ -2,6 +2,7 @@ extends Control
 ## Grid of level buttons. Solved levels show a check mark and their fewest undos.
 
 signal chosen(path: String)
+signal settings_requested
 
 const LEVEL_DIR := "res://levels"
 
@@ -51,6 +52,11 @@ func refresh() -> void:
 	reset.custom_minimum_size = Vector2(0, 48)
 	reset.pressed.connect(_on_reset_pressed.bind(reset))
 	box.add_child(reset)
+	var gear := Button.new()
+	gear.text = "Settings"
+	gear.custom_minimum_size = Vector2(0, 48)
+	gear.pressed.connect(func(): settings_requested.emit())
+	box.add_child(gear)
 
 
 ## Two taps to reset: the first asks, the second wipes saved progress.
