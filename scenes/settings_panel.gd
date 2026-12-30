@@ -7,8 +7,20 @@ var settings
 var progress
 
 
+func _ready() -> void:
+	resized.connect(refresh)
+	var bg := ColorRect.new()
+	bg.color = Color("1d2230")
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.name = "Bg"
+	add_child(bg)
+	move_child(bg, 0)
+
+
 func refresh() -> void:
 	for c in get_children():
+		if c.name == "Bg":
+			continue
 		c.queue_free()
 	var box := VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
@@ -16,7 +28,7 @@ func refresh() -> void:
 	add_child(box)
 	var title := Label.new()
 	title.text = "Settings"
-	title.add_theme_font_size_override("font_size", 28)
+	title.add_theme_font_size_override("font_size", 28 if size.x >= 500 else 22)
 	box.add_child(title)
 	box.add_child(_toggle("Sound", settings.sound, func(on: bool):
 		settings.sound = on
