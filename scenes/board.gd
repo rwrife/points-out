@@ -8,7 +8,7 @@ const GameState := preload("res://core/game_state.gd")
 const Loader := preload("res://core/level_loader.gd")
 signal cleared(level_id: String, undos: int)
 signal menu_requested
-const TOP := 56.0
+const TOP := 72.0
 const BOTTOM := 88.0
 
 var state: GameState
@@ -22,7 +22,9 @@ var _label: Label
 func _ready() -> void:
 	_label = Label.new()
 	_label.position = Vector2(16, 12)
-	_label.add_theme_font_size_override("font_size", 24)
+	_label.add_theme_font_size_override("font_size", 20)
+	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_label.size = Vector2(300, 56)
 	add_child(_label)
 	var row := HBoxContainer.new()
 	row.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -36,12 +38,14 @@ func _ready() -> void:
 		var b := Button.new()
 		b.text = spec[0]
 		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(96, 64)
+		b.custom_minimum_size = Vector2(0, 64)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 22)
+		b.add_theme_font_size_override("font_size", 20)
 		b.pressed.connect(spec[1])
 		row.add_child(b)
-	resized.connect(queue_redraw)
+	resized.connect(func():
+		_label.size = Vector2(maxf(100.0, size.x - 32.0), TOP - 16.0)
+		queue_redraw())
 
 
 func load_level(path: String) -> bool:
@@ -143,8 +147,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE: send_selected()
 		KEY_U: undo()
 		KEY_R: restart()
+		KEY_ESCAPE: menu_requested.emit()
 		_: return
-	get_viewport().set_input_as_handled()
+	if is_inside_tree():
+		get_viewport().set_input_as_handled()
 
 
 # --- layout and drawing --------------------------------------------------------
