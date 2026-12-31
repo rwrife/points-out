@@ -1,0 +1,82 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to publish, e.g. v0.1.0 (created if missing)"
+        required: false
+      publish:
+        description: "Publish a GitHub release (false = build and upload an artifact only)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      GODOT_ZIP: Godot_v4.8-stable_win64.exe.zip
+      GODOT_SHA512: 77434f7784af1cdec189904028a8ba1fe491c101d95eed480f9fe09d960eb33c06bd1115b03f5ad70a644315973b869296eb1cc9b8be45940b0acce4a0dd9b7a
+      TEMPLATES: Godot_v4.8-stable_export_templates.tpz
+      TEMPLATES_SHA512: 1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Godot and export templates
+        shell: pwsh
+        run: |
+          $base = "https://github.com/godotengine/godot/releases/download/4.8-stable"
+          function Get-Verified($name, $sha) {
+            $f = Join-Path $env:RUNNER_TEMP $name
+            Invoke-WebRequest "$base/$name" -OutFile $f
+            $h = (Get-FileHash $f -Algorithm SHA512).Hash
+            if ($h -ne $sha) { throw "Checksum mismatch for ${name}: $h" }
+            return $f
+          }
+          $zip = Get-Verified $env:GODOT_ZIP $env:GODOT_SHA512
+          $dir = Join-Path $env:RUNNER_TEMP godot
+          Expand-Archive $zip -DestinationPath $dir
+          "GODOT=$(Join-Path $dir Godot_v4.8-stable_win64_console.exe)" >> $env:GITHUB_ENV
+          $tpz = Get-Verified $env:TEMPLATES $env:TEMPLATES_SHA512
+          $tmp = Join-Path $env:RUNNER_TEMP templates
+          Copy-Item $tpz "$tpz.zip"
+          Expand-Archive "$tpz.zip" -DestinationPath $tmp
+          $dest = Join-Path $env:APPDATA "Godot\export_templates\4.8.stable"
+          New-Item -ItemType Directory -Force $dest | Out-Null
+          Copy-Item (Join-Path $tmp "templates\*") $dest -Recurse
+
+      - name: Test
+        shell: pwsh
+        run: |
+          & $env:GODOT --headless --path . --import
+          & $env:GODOT --headless --path . -s tests/run_tests.gd
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Export Windows build
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force export | Out-Null
+          & $env:GODOT --headless --path . --export-release "Windows Desktop" export/PointsOut.exe
+          if (-not (Test-Path export/PointsOut.exe)) { throw "export failed" }
+          Compress-Archive -Path export/PointsOut.exe -DestinationPath PointsOut-windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PointsOut-windows
+          path: PointsOut-windows.zip
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish && inputs.tag != '')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
+        run: |
+          $notes = "Windows build of Points Out. Unzip and run PointsOut.exe. See the [quickstart](https://github.com/${{ github.repository }}#quickstart-for-users) for how to play. No installer, no network, no data collected."
+          gh release create $env:TAG PointsOut-windows.zip --title "Points Out $env:TAG" --notes $notes --target ${{ github.sha }}
