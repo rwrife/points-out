@@ -1,5 +1,12 @@
-Points Out (in development)
+Points Out
 
 Send every tram out of the depot. Each one that leaves flips the points it crossed, so the order you choose changes the routes for the rest.
 
-Planned for the first release: 30 logic puzzles, route preview, unlimited undo, no timers, no ads, no accounts.
+- 30 hand-checked logic puzzles, each proven solvable by an automated solver
+- Tap or click a tram to preview its route, tap again to send it
+- Unlimited undo and restart
+- Play with touch, mouse or keyboard
+- Settings for sound and reduced motion; reset your progress any time
+- No timers, no ads, no accounts, no purchases
+
+Privacy: nothing leaves your device. Progress and settings are stored locally. The Android build requests no permissions.
